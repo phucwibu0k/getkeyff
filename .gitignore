@@ -1,0 +1,7 @@
+data/
+legacy-vps/data/
+*.log
+.wrangler/
+.dev.vars
+node_modules/
+dist/

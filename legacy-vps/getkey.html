@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Key của bạn</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#071014;--panel:rgba(11,22,29,.62);--panel-strong:rgba(8,18,24,.78);--accent:#38f2cf;--accent2:#6aa8ff;--warm:#ffd166;--text:#eff7fb;--muted:#9fb4c2;--border:rgba(255,255,255,.18);--soft-border:rgba(255,255,255,.11);--glow:0 24px 80px rgba(0,0,0,.45),0 0 48px rgba(56,242,207,.18);--red:#ff5c88}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{min-height:100%}
+  body{background:linear-gradient(135deg,#071014 0%,#12222c 44%,#161820 100%);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.055)1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045)1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,.25));pointer-events:none}
+  body::after{content:'';position:fixed;inset:0;background:linear-gradient(120deg,rgba(56,242,207,.13),transparent 34%,rgba(255,209,102,.1) 62%,rgba(106,168,255,.12));pointer-events:none}
+  .card{position:relative;z-index:1;width:100%;max-width:500px;text-align:center;padding:30px 28px 32px;border:1px solid var(--border);border-radius:26px;background:var(--panel);box-shadow:var(--glow);backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%);animation:popIn .5s ease;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:1px;border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 40%,rgba(255,255,255,.08));pointer-events:none}
+  .card>*{position:relative;z-index:1}
+  .bio-avatar{width:118px;height:118px;margin:0 auto 24px;border-radius:50%;padding:7px;background:linear-gradient(135deg,rgba(56,242,207,.8),rgba(106,168,255,.72) 55%,rgba(255,209,102,.7));box-shadow:0 16px 44px rgba(0,0,0,.34),0 0 36px rgba(56,242,207,.22)}
+  .bio-frame{width:100%;height:100%;border-radius:50%;overflow:hidden;border:1px solid rgba(255,255,255,.3);background:rgba(7,16,20,.62);display:grid;place-items:center}
+  .bio-frame img{width:100%;height:100%;object-fit:cover;display:none}
+  .bio-fallback{font-family:'Share Tech Mono',monospace;font-size:25px;color:var(--text);letter-spacing:1px;text-shadow:0 0 18px rgba(56,242,207,.45)}
+  .ring{width:54px;height:54px;border-radius:18px;border:1px solid var(--soft-border);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:25px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 22px rgba(255,255,255,.05)}
+  h1{font-size:29px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text);margin-bottom:7px}
+  .sub{color:var(--muted);font-size:15px;margin-bottom:28px}
+  .key-box{background:rgba(255,255,255,.08);border:1px solid rgba(56,242,207,.45);border-radius:16px;padding:17px 18px;margin-bottom:14px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .key-box:hover{background:rgba(56,242,207,.12);border-color:rgba(56,242,207,.82);box-shadow:0 12px 34px rgba(56,242,207,.14),inset 0 1px 0 rgba(255,255,255,.12);transform:translateY(-1px)}
+  .key-text{font-family:'Share Tech Mono',monospace;font-size:20px;color:#fff;flex:1;text-align:left;letter-spacing:1.6px;word-break:break-all}
+  .copy-svg{width:21px;height:21px;color:var(--accent);flex-shrink:0}
+  .hint{font-size:12px;color:var(--muted);margin-bottom:28px;letter-spacing:1px}
+  .hint.ok{color:var(--accent)}
+  .btn-back{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;background:rgba(255,255,255,.08);border:1px solid var(--soft-border);border-radius:999px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-decoration:none;text-transform:uppercase;transition:all .2s}
+  .btn-back:hover{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.13);transform:translateY(-1px)}
+  .err-ring{width:56px;height:56px;border-radius:18px;border:1px solid rgba(255,92,136,.55);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 30px rgba(255,92,136,.22);background:rgba(255,92,136,.09);margin:0 auto 16px}
+  .err-title{font-size:24px;font-weight:700;letter-spacing:2px;color:var(--red);text-transform:uppercase;margin-bottom:12px}
+  .err-msg{color:var(--muted);font-size:15px;margin-bottom:24px;line-height:1.55}
+  .loading{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .spin{width:42px;height:42px;border:3px solid rgba(255,255,255,.16);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes popIn{from{opacity:0;transform:scale(.94) translateY(18px)}to{opacity:1;transform:none}}
+  .success-content{display:none}
+  .error-box{display:none;flex-direction:column;align-items:center}
+  @media (max-width:520px){
+    body{padding:16px}
+    .card{padding:26px 18px 28px;border-radius:22px}
+    .card::before{border-radius:21px}
+    .bio-avatar{width:104px;height:104px;margin-bottom:22px}
+    h1{font-size:24px}
+    .key-text{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="bio-avatar" aria-label="Ảnh bio">
+    <div class="bio-frame">
+      <img id="bioImage" alt="Ảnh bio" onerror="showBioFallback()"/>
+      <span class="bio-fallback" id="bioFallback">KEY</span>
+    </div>
+  </div>
+  <div class="loading" id="loadingEl">
+    <div class="spin"></div>
+    <p style="color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-size:13px">Đang lấy key...</p>
+  </div>
+  <div class="success-content" id="successEl">
+    <div class="ring">🔑</div>
+    <h1>Key của bạn</h1>
+    <p class="sub">Sao chép và sử dụng key bên dưới</p>
+    <div class="key-box" onclick="copyKey()">
+      <span class="key-text" id="keyText">—</span>
+      <svg class="copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </div>
+    <p class="hint" id="copyHint">Nhấn vào key để sao chép</p>
+    <a class="btn-back" href="/">← Về trang chủ</a>
+  </div>
+  <div class="error-box" id="errorEl">
+    <div class="err-ring">⚠️</div>
+    <div class="err-title">Thất Bại</div>
+    <p class="err-msg" id="errorMsg">Token không hợp lệ hoặc đã hết hạn.</p>
+    <a class="btn-back" href="/">← Về trang chủ</a>
+  </div>
+</div>
+<script>
+  const token = new URLSearchParams(location.search).get('token')
+             || location.pathname.replace(/.*\/k\//, '')
+             || '';
+  async function loadSiteInfo(){
+    try{
+      const res=await fetch('/api.php?action=site-info');
+      const d=await res.json();
+      setBioImage(d.bioImageUrl||'');
+      if(d.siteName) document.title='Key của bạn - '+d.siteName;
+    }catch(e){ setBioImage(''); }
+  }
+  function showBioFallback(){
+    const img=document.getElementById('bioImage');
+    const fallback=document.getElementById('bioFallback');
+    img.removeAttribute('src');
+    img.style.display='none';
+    fallback.style.display='';
+  }
+  function setBioImage(url){
+    const clean=String(url||'').trim();
+    if(!clean){showBioFallback();return;}
+    const img=document.getElementById('bioImage');
+    const fallback=document.getElementById('bioFallback');
+    img.style.display='block';
+    fallback.style.display='none';
+    img.src=clean;
+  }
+  async function init(){
+    if(!token){showError('Không tìm thấy token trong URL.');return;}
+    try{
+      const res=await fetch('/api.php?action=reveal-key&token='+encodeURIComponent(token));
+      const d=await res.json();
+      if(d.success){
+        document.getElementById('keyText').textContent=d.key;
+        document.getElementById('loadingEl').style.display='none';
+        document.getElementById('successEl').style.display='block';
+      } else showError(d.message||'Token không hợp lệ.');
+    }catch(e){ showError('Không thể kết nối server.'); }
+  }
+  function showError(msg){
+    document.getElementById('loadingEl').style.display='none';
+    document.getElementById('errorMsg').textContent=msg;
+    document.getElementById('errorEl').style.display='flex';
+  }
+  function copyKey(){
+    const key=document.getElementById('keyText').textContent;
+    navigator.clipboard.writeText(key).then(()=>{
+      const h=document.getElementById('copyHint');
+      h.textContent='✓ Đã sao chép!'; h.classList.add('ok');
+      setTimeout(()=>{h.textContent='Nhấn vào key để sao chép';h.classList.remove('ok');},2000);
+    });
+  }
+  loadSiteInfo();
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "getkeyff",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Pages getkey system.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev ./public",
+    "deploy": "wrangler pages deploy ./public --project-name=getkeyff-hn --branch=main",
+    "deploy:cleanup": "wrangler deploy --config wrangler.cleanup.toml",
+    "db:migrate": "wrangler d1 execute getkey_hnmod_prod --file=./migrations/0001_init.sql --remote",
+    "check": "node --check functions/[[path]].js && node --check workers/cleanup-tokens.js && for f in src/api/*.js; do node --check \"$f\"; done"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

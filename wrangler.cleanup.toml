@@ -1,0 +1,13 @@
+name = "getkeyff-hn-token-cleanup"
+main = "workers/cleanup-tokens.js"
+compatibility_date = "2026-06-13"
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "getkey_hnmod_prod"
+database_id = "ed97e988-3beb-4ef0-a5f4-960f4d2b5c40"
+
+[triggers]
+crons = ["0 * * * *"]
+
