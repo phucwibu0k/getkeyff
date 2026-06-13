@@ -16,6 +16,14 @@ function publicConfig(config, keysRemaining) {
   };
 }
 
+function adminConfig(config) {
+  const { adminPassword, sessionSecret, shortenerApiKey, ...safeConfig } = config;
+  return {
+    ...safeConfig,
+    hasShortenerApiKey: Boolean(shortenerApiKey)
+  };
+}
+
 function buildPublicKeyUrl(request, env, config, token) {
   const baseUrl = env.BASE_URL || config.baseUrl;
   if (baseUrl) {
@@ -189,7 +197,7 @@ async function handleAdminKeysClear(env) {
 }
 
 async function handleAdminConfigGet(env) {
-  return json(await getConfig(env));
+  return json(adminConfig(await getConfig(env)));
 }
 
 async function handleAdminConfigSave(request, env) {
@@ -199,7 +207,6 @@ async function handleAdminConfigSave(request, env) {
     "adminLink",
     "groupLink",
     "shortenerApiUrl",
-    "shortenerApiKey",
     "siteName",
     "siteDescription",
     "bioImageUrl",
@@ -211,7 +218,7 @@ async function handleAdminConfigSave(request, env) {
   for (const key of allowed) {
     if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
     const value = String(body[key] ?? "").trim();
-    if ((key === "adminPassword" || key === "sessionSecret" || key === "shortenerApiKey") && !value) continue;
+    if ((key === "adminPassword" || key === "sessionSecret") && !value) continue;
     values[key] = value;
   }
 
@@ -283,4 +290,3 @@ export async function handleApi(context) {
 }
 
 export { handleImage };
-

@@ -64,3 +64,10 @@
 - Doi Pages project name sang `getkeyff-hn` trong `.github/workflows/deploy-pages.yml`, `package.json`, `wrangler.toml`, `PHASE4_DEPLOY_CHECKLIST.md` va `CLOUDFLARE_PAGES_D1_MIGRATION.md`.
 - Doi cleanup Worker name sang `getkeyff-hn-token-cleanup` trong `wrangler.cleanup.toml` va tai lieu.
 - Sua `PHASE4_DEPLOY_CHECKLIST.md`: Pages project duoc tao bang Dashboard theo kieu `Upload assets`/manual direct upload, khong dung `Connect to Git`, vi GitHub Actions da phu trach deploy.
+
+## 2026-06-13 - Bao Ve Secret Vuotlink
+
+- Sua `admin-config-get` de khong tra `adminPassword`, `sessionSecret` va `shortenerApiKey` ve frontend.
+- Sua `admin-config-save` de khong nhan/lưu `shortenerApiKey` tu dashboard admin; API key chi doc tu Cloudflare Secret `SHORTENER_API_KEY`.
+- Sua `public/admin/dashboard.html`: bo o nhap API Key co the sua, thay bang trang thai readonly da/chua cau hinh Cloudflare Secret.
+- Cap nhat `PHASE4_DEPLOY_CHECKLIST.md` de ghi ro `SHORTENER_API_KEY` duoc quan ly trong Cloudflare Secret, khong sua trong dashboard web.

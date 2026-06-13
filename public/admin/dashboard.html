@@ -181,8 +181,12 @@
       <div class="panel-header"><span class="panel-title">API Vuotlink.net</span></div>
       <div class="panel-body">
         <div class="form-group"><label>API URL</label><input type="text" id="cfg-shortenerApiUrl" placeholder="https://vuotlink.net/api"/></div>
-        <div class="form-group"><label>API Key</label><input type="text" id="cfg-shortenerApiKey"/></div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="text" id="cfg-shortenerApiKeyStatus" value="Đang kiểm tra Cloudflare Secret..." disabled/>
+        </div>
         <p class="hint">Gọi: <code>GET {url}?api={key}&url={dest}</code></p>
+        <p class="hint">API key được đọc từ Cloudflare Secret <code>SHORTENER_API_KEY</code> và không thể sửa trong dashboard.</p>
       </div>
     </div>
     <div class="panel">
@@ -262,10 +266,12 @@
     toast('Đã xóa tất cả keys'); loadKeys();
   }
 
-  const cfgFields=['siteName','siteDescription','adminLink','groupLink','bioImageUrl','shortenerApiUrl','shortenerApiKey'];
+  const cfgFields=['siteName','siteDescription','adminLink','groupLink','bioImageUrl','shortenerApiUrl'];
   async function loadConfig(){
     const d=await fetch(API+'?action=admin-config-get').then(r=>r.json());
     cfgFields.forEach(k=>{ const el=document.getElementById('cfg-'+k); if(el) el.value=d[k]||''; });
+    const keyStatus=document.getElementById('cfg-shortenerApiKeyStatus');
+    if(keyStatus) keyStatus.value=d.hasShortenerApiKey?'Đã cấu hình trong Cloudflare Secret':'Chưa có SHORTENER_API_KEY trong Cloudflare Secret';
     updateBioPreview(d.bioImageUrl||'');
   }
 

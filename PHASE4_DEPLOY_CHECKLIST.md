@@ -153,6 +153,8 @@ openssl rand -hex 32
 
 Neu Dashboard co tuy chon encrypt/secret, bat secret cho `SHORTENER_API_KEY` va `SESSION_SECRET`.
 
+Luu y: `SHORTENER_API_KEY` chi quan ly trong Cloudflare Secret. Dashboard admin cua web chi hien trang thai da/chua cau hinh secret, khong hien va khong cho sua API key nay.
+
 Cach thay the bang CLI:
 
 ```bash
