@@ -44,6 +44,11 @@ async function handleCreateLink(request, env) {
     return json({ success: false, message: "Method not allowed" }, 405);
   }
 
+  const keysRemaining = await countAvailableKeys(env);
+  if (keysRemaining <= 0) {
+    return json({ success: false, message: "Hết key! Vui lòng liên hệ admin." }, 409);
+  }
+
   const config = await getConfig(env);
   const token = randomHex(16);
   const now = nowSeconds();

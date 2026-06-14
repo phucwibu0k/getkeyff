@@ -92,3 +92,8 @@
 - Sua `public/admin/dashboard.html` de gui `id` khi xoa tung key, hien loi neu backend khong xoa duoc, va escape text key khi render bang.
 - Sua `handleImage` de ep BLOB D1 thanh `Uint8Array`, them `Content-Length`, khong tra `200` neu body anh rong, va dung `no-store` de tranh cache anh loi.
 - Sua nut xoa tung key trong `public/admin/dashboard.html` de dung `data-*` va event listener thay cho inline `onclick`, tranh loi vo attribute khi key co dau nhay.
+
+## 2026-06-14 - Chan Tao Token Khi Het Key
+
+- Them kiem tra `countAvailableKeys` trong `handleCreateLink`; neu kho key available bang 0 thi tra loi `409` voi thong bao het key.
+- Khong tao row `tokens` va khong goi shortener khi khong con key trong kho, tranh lang phi token pending.
