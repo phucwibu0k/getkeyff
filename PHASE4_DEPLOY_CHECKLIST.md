@@ -133,10 +133,11 @@ Them variables cho Production va Preview.
 Plaintext variables:
 
 ```text
-BASE_URL=https://getkey.hnmod.top
 SHORTENER_API_URL=https://vuotlink.net/api
 SITE_DOMAIN=getkey.hnmod.top
 ```
+
+Khong dat `BASE_URL` khi custom domain `getkey.hnmod.top` chua tro ve Pages. Khi khong co `BASE_URL`, backend se tu tao link token theo domain dang mo web, vi du `https://getkeyff-hn.pages.dev/k/{token}`. Sau khi custom domain hoat dong, neu muon ep tat ca link ve domain chinh thi moi them `BASE_URL=https://getkey.hnmod.top`.
 
 Secrets:
 

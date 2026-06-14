@@ -632,7 +632,7 @@ shortenerApiKey    -> Cloudflare secret SHORTENER_API_KEY
 siteName           -> siteName
 siteDescription    -> siteDescription
 bioImageUrl        -> bioImageUrl
-baseUrl            -> BASE_URL env hoac config baseUrl
+baseUrl            -> BASE_URL env tuy chon; neu khong co thi dung request origin
 sessionSecret      -> Cloudflare secret SESSION_SECRET
 ```
 
@@ -724,7 +724,7 @@ ip = lay tu CF-Connecting-IP hoac X-Forwarded-For
 tao token moi moi lan user bam lay key
 insert token vao DB voi key_id/key_value = null
 expires_at = now + 3600
-destUrl = BASE_URL + "/k/" + token
+destUrl = (BASE_URL neu co, neu khong dung request origin) + "/k/" + token
 shortUrl = goi shortener, fail thi fallback destUrl
 tra { success: true, url: shortUrl }
 ```
@@ -978,7 +978,6 @@ database_name = "getkey_hnmod_prod"
 database_id = "PASTE_D1_DATABASE_ID"
 
 [vars]
-BASE_URL = "https://getkey.hnmod.top"
 SHORTENER_API_URL = "https://vuotlink.net/api"
 SITE_DOMAIN = "getkey.hnmod.top"
 ```
@@ -1288,7 +1287,7 @@ Khong can doi code:
 - Tao Pages project moi.
 - Tao D1 database moi.
 - Gan domain moi.
-- Dat `BASE_URL`, config va secrets rieng.
+- Dat config va secrets rieng; chi dat `BASE_URL` neu can ep link ve mot domain co dinh.
 - Deploy cung repo hoac fork/clone repo.
 
 ## 14. Checklist Kiem Thu Chap Nhan

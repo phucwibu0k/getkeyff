@@ -8,7 +8,5 @@ database_name = "getkey_hnmod_prod"
 database_id = "ed97e988-3beb-4ef0-a5f4-960f4d2b5c40"
 
 [vars]
-BASE_URL = "https://getkey.hnmod.top"
 SHORTENER_API_URL = "https://vuotlink.net/api"
 SITE_DOMAIN = "getkey.hnmod.top"
-

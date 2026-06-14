@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "include": ["/api.php", "/api", "/images/*"],
+  "include": ["/api.php", "/api", "/images/*", "/k/*", "/getkey.php"],
   "exclude": []
 }
-

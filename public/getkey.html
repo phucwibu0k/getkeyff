@@ -86,9 +86,13 @@
   </div>
 </div>
 <script>
-  const token = new URLSearchParams(location.search).get('token')
-             || location.pathname.replace(/.*\/k\//, '')
-             || '';
+  function readToken(){
+    const queryToken=new URLSearchParams(location.search).get('token');
+    if(queryToken) return queryToken;
+    const pathMatch=location.pathname.match(/^\/k\/([^/?#]+)$/);
+    return pathMatch?decodeURIComponent(pathMatch[1]):'';
+  }
+  const token = readToken();
   async function loadSiteInfo(){
     try{
       const res=await fetch('/api.php?action=site-info');

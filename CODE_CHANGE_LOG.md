@@ -71,3 +71,16 @@
 - Sua `admin-config-save` de khong nhan/lưu `shortenerApiKey` tu dashboard admin; API key chi doc tu Cloudflare Secret `SHORTENER_API_KEY`.
 - Sua `public/admin/dashboard.html`: bo o nhap API Key co the sua, thay bang trang thai readonly da/chua cau hinh Cloudflare Secret.
 - Cap nhat `PHASE4_DEPLOY_CHECKLIST.md` de ghi ro `SHORTENER_API_KEY` duoc quan ly trong Cloudflare Secret, khong sua trong dashboard web.
+
+## 2026-06-14 - Sua Route Token Tren Cloudflare Pages
+
+- Xoa rewrite `/k/* -> /getkey.html` trong `public/_redirects` vi Cloudflare Pages canonical `.html` thanh `/getkey` bang 308, lam mat token tren path.
+- Them `/k/*` va `/getkey.php` vao `public/_routes.json` de Pages Functions xu ly cac route token.
+- Cap nhat `functions/[[path]].js` de serve asset clean URL `/getkey` qua `env.ASSETS` cho `/k/{token}` ma van giu nguyen URL token tren thanh dia chi.
+- Sua `public/getkey.html` de chi doc token tu path khi URL dung mau `/k/{token}`, tranh nham `/getkey` thanh token.
+
+## 2026-06-14 - Bo Domain Token Co Dinh Khi Chua Tro Custom Domain
+
+- Xoa `BASE_URL=https://getkey.hnmod.top` khoi `wrangler.toml` de backend mac dinh tao link token theo domain dang nhan request.
+- Cap nhat `PHASE4_DEPLOY_CHECKLIST.md`: khong dat `BASE_URL` truoc khi custom domain `getkey.hnmod.top` tro ve Pages; chi them lai neu muon ep domain chinh sau khi DNS hoat dong.
+- Cap nhat `CLOUDFLARE_PAGES_D1_MIGRATION.md` de mo ta `BASE_URL` la override tuy chon, fallback la request origin.
