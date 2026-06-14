@@ -163,8 +163,8 @@ async function handleAdminLogout(request, env) {
 }
 
 async function handleAdminKeysList(env) {
-  const rows = await env.DB.prepare("SELECT value FROM keys WHERE status = 'available' ORDER BY id").all();
-  return json({ keys: (rows.results || []).map((row) => row.value) });
+  const rows = await env.DB.prepare("SELECT id, value FROM keys WHERE status = 'available' ORDER BY id").all();
+  return json({ keys: rows.results || [] });
 }
 
 async function handleAdminKeysAdd(request, env) {
@@ -187,8 +187,21 @@ async function handleAdminKeysAdd(request, env) {
 
 async function handleAdminKeysDelete(request, env) {
   const body = await readJsonBody(request);
-  await env.DB.prepare("DELETE FROM keys WHERE value = ?1 AND status = 'available'").bind(String(body.key || "")).run();
-  return json({ success: true });
+  const id = Number(body.id || 0);
+  let result;
+
+  if (id > 0) {
+    result = await env.DB.prepare("DELETE FROM keys WHERE id = ?1 AND status = 'available'").bind(id).run();
+  } else {
+    result = await env.DB.prepare("DELETE FROM keys WHERE value = ?1 AND status = 'available'").bind(String(body.key || "")).run();
+  }
+
+  const deleted = Number(result.meta?.changes || 0);
+  return json({
+    success: deleted > 0,
+    deleted,
+    message: deleted > 0 ? "Đã xóa key." : "Không tìm thấy key available để xóa."
+  }, deleted > 0 ? 200 : 404);
 }
 
 async function handleAdminKeysClear(env) {

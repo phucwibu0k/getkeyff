@@ -235,14 +235,21 @@
   }
   loadDashboard();
 
+  function escapeHtml(value){
+    return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
   async function loadKeys(){
     const d=await fetch(API+'?action=admin-keys-list').then(r=>r.json());
-    const keys=d.keys||[];
+    const keys=(d.keys||[]).map(k=>typeof k==='string'?{id:null,value:k}:k);
     document.getElementById('keyCountBadge').textContent=keys.length+' keys';
     document.getElementById('statKeys').textContent=keys.length;
     const tbody=document.getElementById('keyTableBody');
     if(!keys.length){tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:24px">Chưa có key nào</td></tr>';return;}
-    tbody.innerHTML=keys.map((k,i)=>`<tr><td style="color:var(--muted)">${i+1}</td><td>${k}</td><td><button class="btn btn-red btn-sm" onclick="deleteKey(${JSON.stringify(k)})">Xóa</button></td></tr>`).join('');
+    tbody.innerHTML=keys.map((k,i)=>{
+      const value=String(k.value||'');
+      return `<tr><td style="color:var(--muted)">${i+1}</td><td>${escapeHtml(value)}</td><td><button class="btn btn-red btn-sm" onclick="deleteKey(${JSON.stringify(k.id||null)},${JSON.stringify(value)})">Xóa</button></td></tr>`;
+    }).join('');
   }
 
   async function addKeys(){
@@ -254,10 +261,11 @@
     else toast('Lỗi!',true);
   }
 
-  async function deleteKey(key){
+  async function deleteKey(id,key){
     if(!confirm('Xóa key: '+key+'?'))return;
-    await fetch(API+'?action=admin-keys-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})});
-    toast('Đã xóa key'); loadKeys();
+    const d=await fetch(API+'?action=admin-keys-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key})}).then(r=>r.json());
+    if(d.success){toast('Đã xóa key'); loadKeys();}
+    else toast(d.message||'Không xóa được key!',true);
   }
 
   async function clearAllKeys(){

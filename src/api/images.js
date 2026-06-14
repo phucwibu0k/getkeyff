@@ -6,6 +6,16 @@ function isJpeg(bytes) {
   return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 }
 
+function blobToBytes(value) {
+  if (value instanceof Uint8Array) return value;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (Array.isArray(value)) return new Uint8Array(value);
+  if (value?.buffer instanceof ArrayBuffer) {
+    return new Uint8Array(value.buffer, value.byteOffset || 0, value.byteLength);
+  }
+  return new Uint8Array();
+}
+
 export async function uploadBioImage(request, env) {
   const form = await request.formData();
   const image = form.get("image");
@@ -49,12 +59,14 @@ export async function handleImage(request, env, url) {
   ).bind(filename).first();
 
   if (!row) return text("Not found", 404);
+  const bytes = blobToBytes(row.data);
+  if (!bytes.byteLength) return text("Not found", 404);
 
-  return new Response(row.data, {
+  return new Response(bytes, {
     headers: {
       "Content-Type": row.content_type || "image/jpeg",
-      "Cache-Control": "public, max-age=604800, immutable"
+      "Content-Length": String(bytes.byteLength),
+      "Cache-Control": "no-store"
     }
   });
 }
-

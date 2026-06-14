@@ -84,3 +84,10 @@
 - Xoa `BASE_URL=https://getkey.hnmod.top` khoi `wrangler.toml` de backend mac dinh tao link token theo domain dang nhan request.
 - Cap nhat `PHASE4_DEPLOY_CHECKLIST.md`: khong dat `BASE_URL` truoc khi custom domain `getkey.hnmod.top` tro ve Pages; chi them lai neu muon ep domain chinh sau khi DNS hoat dong.
 - Cap nhat `CLOUDFLARE_PAGES_D1_MIGRATION.md` de mo ta `BASE_URL` la override tuy chon, fallback la request origin.
+
+## 2026-06-14 - Sua Xoa Key Va Hien Thi Anh D1
+
+- Sua `handleAdminKeysList` tra ve ca `id` va `value` de dashboard co the xoa key theo `id` on dinh.
+- Sua `handleAdminKeysDelete` de xoa theo `id` neu co, fallback theo `value`, va tra ve `deleted/message` khi khong xoa duoc.
+- Sua `public/admin/dashboard.html` de gui `id` khi xoa tung key, hien loi neu backend khong xoa duoc, va escape text key khi render bang.
+- Sua `handleImage` de ep BLOB D1 thanh `Uint8Array`, them `Content-Length`, khong tra `200` neu body anh rong, va dung `no-store` de tranh cache anh loi.
