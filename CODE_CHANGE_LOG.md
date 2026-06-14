@@ -91,3 +91,4 @@
 - Sua `handleAdminKeysDelete` de xoa theo `id` neu co, fallback theo `value`, va tra ve `deleted/message` khi khong xoa duoc.
 - Sua `public/admin/dashboard.html` de gui `id` khi xoa tung key, hien loi neu backend khong xoa duoc, va escape text key khi render bang.
 - Sua `handleImage` de ep BLOB D1 thanh `Uint8Array`, them `Content-Length`, khong tra `200` neu body anh rong, va dung `no-store` de tranh cache anh loi.
+- Sua nut xoa tung key trong `public/admin/dashboard.html` de dung `data-*` va event listener thay cho inline `onclick`, tranh loi vo attribute khi key co dau nhay.

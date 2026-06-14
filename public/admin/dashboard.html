@@ -248,9 +248,16 @@
     if(!keys.length){tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:24px">Chưa có key nào</td></tr>';return;}
     tbody.innerHTML=keys.map((k,i)=>{
       const value=String(k.value||'');
-      return `<tr><td style="color:var(--muted)">${i+1}</td><td>${escapeHtml(value)}</td><td><button class="btn btn-red btn-sm" onclick="deleteKey(${JSON.stringify(k.id||null)},${JSON.stringify(value)})">Xóa</button></td></tr>`;
+      return `<tr><td style="color:var(--muted)">${i+1}</td><td>${escapeHtml(value)}</td><td><button class="btn btn-red btn-sm" data-key-action="delete" data-key-id="${escapeHtml(k.id||'')}" data-key-value="${escapeHtml(value)}">Xóa</button></td></tr>`;
     }).join('');
   }
+
+  document.getElementById('keyTableBody').addEventListener('click',(event)=>{
+    const btn=event.target.closest('[data-key-action="delete"]');
+    if(!btn)return;
+    const id=Number(btn.dataset.keyId||0)||null;
+    deleteKey(id,btn.dataset.keyValue||'');
+  });
 
   async function addKeys(){
     const raw=document.getElementById('newKeys').value.trim();
