@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Key của bạn</title>
+<title>Acc của bạn</title>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
 <style>
   :root{--bg:#071014;--panel:rgba(11,22,29,.62);--panel-strong:rgba(8,18,24,.78);--accent:#38f2cf;--accent2:#6aa8ff;--warm:#ffd166;--text:#eff7fb;--muted:#9fb4c2;--border:rgba(255,255,255,.18);--soft-border:rgba(255,255,255,.11);--glow:0 24px 80px rgba(0,0,0,.45),0 0 48px rgba(56,242,207,.18);--red:#ff5c88}
@@ -54,22 +54,22 @@
   <div class="bio-avatar" aria-label="Ảnh bio">
     <div class="bio-frame">
       <img id="bioImage" alt="Ảnh bio" onerror="showBioFallback()"/>
-      <span class="bio-fallback" id="bioFallback">KEY</span>
+      <span class="bio-fallback" id="bioFallback">ACC</span>
     </div>
   </div>
   <div class="loading" id="loadingEl">
     <div class="spin"></div>
-    <p style="color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-size:13px">Đang lấy key...</p>
+    <p style="color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-size:13px">Đang lấy acc...</p>
   </div>
   <div class="success-content" id="successEl">
     <div class="ring">🔑</div>
-    <h1>Key của bạn</h1>
-    <p class="sub">Sao chép và sử dụng key bên dưới</p>
+    <h1>Acc của bạn</h1>
+    <p class="sub">Sao chép và sử dụng acc bên dưới</p>
     <div class="key-box" onclick="copyKey()">
       <span class="key-text" id="keyText">—</span>
       <svg class="copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
     </div>
-    <p class="hint" id="copyHint">Nhấn vào key để sao chép</p>
+    <p class="hint" id="copyHint">Nhấn vào acc để sao chép</p>
     <a class="btn-back" href="/">← Về trang chủ</a>
   </div>
   <div class="error-box" id="errorEl">
@@ -88,7 +88,7 @@
       const res=await fetch('/api.php?action=site-info');
       const d=await res.json();
       setBioImage(d.bioImageUrl||'');
-      if(d.siteName) document.title='Key của bạn - '+d.siteName;
+      if(d.siteName) document.title='Acc của bạn - '+d.siteName;
     }catch(e){ setBioImage(''); }
   }
   function showBioFallback(){
@@ -129,7 +129,7 @@
     navigator.clipboard.writeText(key).then(()=>{
       const h=document.getElementById('copyHint');
       h.textContent='✓ Đã sao chép!'; h.classList.add('ok');
-      setTimeout(()=>{h.textContent='Nhấn vào key để sao chép';h.classList.remove('ok');},2000);
+      setTimeout(()=>{h.textContent='Nhấn vào acc để sao chép';h.classList.remove('ok');},2000);
     });
   }
   loadSiteInfo();

@@ -8,11 +8,13 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT_DIR, 'data'
 const CONFIG_FILE = path.join(DATA_DIR, 'config.json');
 const KEYS_FILE = path.join(DATA_DIR, 'keys.txt');
 const TOKENS_FILE = path.join(DATA_DIR, 'tokens.json');
+const GET_USAGE_FILE = path.join(DATA_DIR, 'get_usage.json');
 const DEBUG_LOG_FILE = path.join(DATA_DIR, 'debug.log');
 const LOCK_DIR = path.join(DATA_DIR, 'keys.lock.d');
 const IMAGE_DIR = path.join(DATA_DIR, 'images');
 const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_GETS_PER_IP = 5;
 
 const DEFAULT_CONFIG = {
   adminPassword: 'admin123',
@@ -20,8 +22,8 @@ const DEFAULT_CONFIG = {
   groupLink: '#',
   shortenerApiUrl: 'https://vuotlink.net/api',
   shortenerApiKey: '',
-  siteName: 'KEY SYSTEM',
-  siteDescription: 'Lấy key miễn phí ngay!',
+  siteName: 'ACC SYSTEM',
+  siteDescription: 'Lấy acc miễn phí ngay!',
   bioImageUrl: ''
 };
 
@@ -55,6 +57,9 @@ async function ensureDataFiles() {
   if (!(await pathExists(TOKENS_FILE))) {
     await fs.writeFile(TOKENS_FILE, '{}\n', 'utf8');
   }
+  if (!(await pathExists(GET_USAGE_FILE))) {
+    await fs.writeFile(GET_USAGE_FILE, '{}\n', 'utf8');
+  }
   if (!(await pathExists(DEBUG_LOG_FILE))) {
     await fs.writeFile(DEBUG_LOG_FILE, '', 'utf8');
   }
@@ -71,10 +76,15 @@ async function readJsonFile(filePath, fallback) {
 }
 
 async function loadConfig() {
-  return {
+  const config = {
     ...DEFAULT_CONFIG,
     ...(await readJsonFile(CONFIG_FILE, {}))
   };
+
+  if (config.siteName === 'KEY SYSTEM') config.siteName = 'ACC SYSTEM';
+  if (config.siteDescription === 'Lấy key miễn phí ngay!') config.siteDescription = 'Lấy acc miễn phí ngay!';
+
+  return config;
 }
 
 async function saveConfig(config) {
@@ -107,6 +117,14 @@ async function saveTokens(tokens) {
   await fs.writeFile(TOKENS_FILE, `${JSON.stringify(tokens, null, 4)}\n`, 'utf8');
 }
 
+async function loadGetUsage() {
+  return await readJsonFile(GET_USAGE_FILE, {});
+}
+
+async function saveGetUsage(usage) {
+  await fs.writeFile(GET_USAGE_FILE, `${JSON.stringify(usage, null, 4)}\n`, 'utf8');
+}
+
 function uniqueValues(values) {
   return Array.from(new Set(values.filter(Boolean)));
 }
@@ -136,6 +154,10 @@ async function countPendingTokens() {
   const now = nowSeconds();
   const tokens = await loadTokens();
   return Object.values(tokens).filter((token) => Number(token.expires) > now).length;
+}
+
+function countActiveTokensForIp(tokens, ip, now) {
+  return Object.values(tokens).filter((token) => (token.ip || '') === ip && Number(token.expires) > now).length;
 }
 
 function generateToken() {
@@ -545,11 +567,17 @@ async function handleCreateLink(req, res) {
 
       const userIp = getClientIp(req);
       const now = nowSeconds();
+      const usage = await loadGetUsage();
+      const usedCount = Number(usage[userIp] || 0);
 
       for (const [token, data] of Object.entries(cleanedTokens)) {
         if ((data.ip || '') === userIp && Number(data.expires) > now) {
           return { token };
         }
+      }
+
+      if (usedCount + countActiveTokensForIp(cleanedTokens, userIp, now) >= MAX_GETS_PER_IP) {
+        return { error: `IP này đã hết ${MAX_GETS_PER_IP} lượt get acc.` };
       }
 
       const keys = await loadKeys();
@@ -611,8 +639,23 @@ async function handleRevealKey(req, res, url) {
       }
 
       const key = data.key;
+      const usage = await loadGetUsage();
+      const ip = data.ip || getClientIp(req);
+
+      if (Number(usage[ip] || 0) >= MAX_GETS_PER_IP) {
+        delete tokens[token];
+        await saveTokens(tokens);
+
+        const keys = await loadKeys();
+        await saveKeys(uniqueValues([...keys, data.key]));
+
+        return { success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get acc.` };
+      }
+
+      usage[ip] = Number(usage[ip] || 0) + 1;
       delete tokens[token];
       await saveTokens(tokens);
+      await saveGetUsage(usage);
 
       return { success: true, key };
     });

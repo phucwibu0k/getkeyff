@@ -1,4 +1,4 @@
-import { TOKEN_TTL_SECONDS } from "./constants.js";
+import { MAX_GETS_PER_IP, TOKEN_TTL_SECONDS } from "./constants.js";
 import { clearAdminSession, createAdminSession, getAdminSession, requireAdmin } from "./auth.js";
 import { countAvailableKeys, getConfig, saveConfigValues } from "./db.js";
 import { json, getClientIp, nowSeconds, randomHex, readJsonBody } from "./http.js";
@@ -33,6 +33,26 @@ function buildPublicKeyUrl(request, env, config, token) {
   return `${url.origin}/k/${token}`;
 }
 
+async function countIpGetUsage(env, ip, now) {
+  const row = await env.DB.prepare(
+    `SELECT COUNT(*) AS count
+     FROM tokens
+     WHERE ip = ?1
+       AND (
+         status = 'claimed'
+         OR (status = 'pending' AND expires_at > ?2)
+       )`
+  ).bind(ip, now).first();
+  return Number(row?.count || 0);
+}
+
+async function countIpClaimedKeys(env, ip) {
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS count FROM tokens WHERE ip = ?1 AND status = 'claimed'"
+  ).bind(ip).first();
+  return Number(row?.count || 0);
+}
+
 async function handleSiteInfo(request, env) {
   const config = await getConfig(env);
   const keysRemaining = await countAvailableKeys(env);
@@ -54,6 +74,10 @@ async function handleCreateLink(request, env) {
   const now = nowSeconds();
   const expiresAt = now + TOKEN_TTL_SECONDS;
   const ip = getClientIp(request);
+
+  if ((await countIpGetUsage(env, ip, now)) >= MAX_GETS_PER_IP) {
+    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get acc.` }, 429);
+  }
 
   await env.DB.prepare(
     `INSERT INTO tokens(token, key_id, key_value, ip, expires_at, claimed_at, status, created_at, updated_at)
@@ -89,8 +113,14 @@ async function claimKey(env, token, now) {
        AND expires_at > ?2
        AND key_id IS NULL
        AND EXISTS (SELECT 1 FROM keys WHERE status = 'available')
+       AND (
+         SELECT COUNT(*)
+         FROM tokens used
+         WHERE used.ip = tokens.ip
+           AND used.status = 'claimed'
+       ) < ?3
      RETURNING key_id, key_value`
-  ).bind(token, now).first();
+  ).bind(token, now, MAX_GETS_PER_IP).first();
 
   return row || null;
 }
@@ -103,7 +133,7 @@ async function handleRevealKey(request, env, url) {
 
   const now = nowSeconds();
   let record = await env.DB.prepare(
-    "SELECT token, key_id, key_value, expires_at, status FROM tokens WHERE token = ?1 LIMIT 1"
+    "SELECT token, key_id, key_value, ip, expires_at, status FROM tokens WHERE token = ?1 LIMIT 1"
   ).bind(token).first();
 
   if (!record) {
@@ -117,6 +147,10 @@ async function handleRevealKey(request, env, url) {
 
   if (record.key_value) {
     return json({ success: true, key: record.key_value });
+  }
+
+  if ((await countIpClaimedKeys(env, record.ip)) >= MAX_GETS_PER_IP) {
+    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get acc.` }, 429);
   }
 
   try {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Key System</title>
+<title>Acc System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
 <style>
@@ -90,26 +90,26 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="badge">⬡ Secure Key System v2.0</div>
+  <div class="badge">⬡ Secure Acc System v2.0</div>
   <div class="bio-avatar" aria-label="Ảnh bio">
     <div class="bio-frame">
       <img id="bioImage" alt="Ảnh bio" onerror="showBioFallback()"/>
-      <span class="bio-fallback" id="bioFallback">KEY</span>
+      <span class="bio-fallback" id="bioFallback">ACC</span>
     </div>
   </div>
   <div class="logo">
-    <h1 id="siteName">KEY SYSTEM</h1>
-    <p id="siteDesc">Lấy key miễn phí ngay!</p>
+    <h1 id="siteName">ACC SYSTEM</h1>
+    <p id="siteDesc">Lấy acc miễn phí ngay!</p>
   </div>
   <div class="divider"></div>
   <div class="stats">
-    <div class="stat"><span class="stat-val" id="keysCount">—</span><span class="stat-label">Keys còn lại</span></div>
+    <div class="stat"><span class="stat-val" id="keysCount">—</span><span class="stat-label">Acc còn lại</span></div>
     <div class="stat"><span class="stat-val">FREE</span><span class="stat-label">Hoàn toàn miễn phí</span></div>
   </div>
   <div class="buttons">
     <button class="btn btn-primary" id="btnGetKey" onclick="getKey()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-      <span id="btnTxt">Lấy Key Miễn Phí</span>
+      <span id="btnTxt">Lấy Acc Miễn Phí</span>
       <span class="spinner" id="spinner"></span>
     </button>
     <a class="btn btn-secondary" id="btnAdmin" href="#" target="_blank">
@@ -121,7 +121,7 @@
       Tham Gia Nhóm
     </a>
   </div>
-  <div class="footer">Hệ thống key tự động · Miễn phí 100%</div>
+  <div class="footer">Hệ thống acc tự động · Miễn phí 100%</div>
 </div>
 
 <!-- Modal -->
@@ -132,12 +132,12 @@
     <div id="modalSuccess">
       <div class="m-icon">🔗</div>
       <div class="m-title">Link đã sẵn sàng!</div>
-      <div class="m-sub">Sao chép link → mở trình duyệt → vượt quảng cáo → nhận key</div>
+      <div class="m-sub">Sao chép link → mở trình duyệt → vượt quảng cáo → nhận acc</div>
 
       <div class="steps">
         <div class="step"><b>①</b>Sao chép link</div>
         <div class="step"><b>②</b>Mở & vượt quảng cáo</div>
-        <div class="step"><b>③</b>Nhận key</div>
+        <div class="step"><b>③</b>Nhận acc</div>
       </div>
 
       <div class="link-display">
@@ -167,13 +167,13 @@
   let currentShortLink = '';
 
   fetch('api.php?action=site-info').then(r=>r.json()).then(d=>{
-    document.getElementById('siteName').textContent = d.siteName||'KEY SYSTEM';
+    document.getElementById('siteName').textContent = d.siteName||'ACC SYSTEM';
     document.getElementById('siteDesc').textContent = d.siteDescription||'';
     document.getElementById('keysCount').textContent = d.keysRemaining??'—';
     setBioImage(d.bioImageUrl||'');
     if(d.adminLink&&d.adminLink!=='#') document.getElementById('btnAdmin').href=d.adminLink;
     if(d.groupLink&&d.groupLink!=='#') document.getElementById('btnGroup').href=d.groupLink;
-    document.title = d.siteName||'Key System';
+    document.title = d.siteName||'Acc System';
   }).catch(()=>{setBioImage('');});
 
   function showBioFallback(){
