@@ -76,7 +76,7 @@ async function handleCreateLink(request, env) {
   const ip = getClientIp(request);
 
   if ((await countIpGetUsage(env, ip, now)) >= MAX_GETS_PER_IP) {
-    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get acc.` }, 429);
+    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get key.` }, 429);
   }
 
   await env.DB.prepare(
@@ -150,7 +150,7 @@ async function handleRevealKey(request, env, url) {
   }
 
   if ((await countIpClaimedKeys(env, record.ip)) >= MAX_GETS_PER_IP) {
-    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get acc.` }, 429);
+    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get key.` }, 429);
   }
 
   try {

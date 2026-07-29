@@ -10,7 +10,7 @@ export const DEFAULT_CONFIG = {
   groupLink: "#",
   shortenerApiUrl: "https://vuotlink.net/api",
   shortenerApiKey: "",
-  siteName: "ACC SYSTEM",
-  siteDescription: "Lấy acc miễn phí ngay!",
+  siteName: "KEY SYSTEM",
+  siteDescription: "Lấy key miễn phí ngay!",
   bioImageUrl: ""
 };

@@ -13,9 +13,6 @@ export async function getConfig(env) {
   if (env.SHORTENER_API_KEY) config.shortenerApiKey = env.SHORTENER_API_KEY;
   if (env.BASE_URL) config.baseUrl = env.BASE_URL;
 
-  if (config.siteName === "KEY SYSTEM") config.siteName = "ACC SYSTEM";
-  if (config.siteDescription === "Lấy key miễn phí ngay!") config.siteDescription = "Lấy acc miễn phí ngay!";
-
   return config;
 }
 

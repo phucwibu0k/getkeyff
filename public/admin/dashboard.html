@@ -76,13 +76,13 @@
 </head>
 <body>
 <div class="sidebar">
-  <div class="sb-logo"><h2>⬡ Admin</h2><p>Acc System Panel</p></div>
+  <div class="sb-logo"><h2>⬡ Admin</h2><p>Key System Panel</p></div>
   <div class="nav">
     <button class="nav-item active" onclick="showSection('dashboard',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Tổng quan
     </button>
     <button class="nav-item" onclick="showSection('keys',this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>Quản lý Acc
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>Quản lý Key
     </button>
     <button class="nav-item" onclick="showSection('config',this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Cài đặt
@@ -100,17 +100,17 @@
   <!-- Dashboard -->
   <div class="section active" id="section-dashboard">
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-val" id="statKeys">—</div><div class="stat-label">Acc còn lại</div></div>
+      <div class="stat-card"><div class="stat-val" id="statKeys">—</div><div class="stat-label">Key còn lại</div></div>
       <div class="stat-card"><div class="stat-val" style="color:var(--accent2)">LIVE</div><div class="stat-label">Trạng thái</div></div>
       <div class="stat-card"><div class="stat-val">FREE</div><div class="stat-label">Chi phí</div></div>
     </div>
     <div class="panel">
       <div class="panel-header"><span class="panel-title">Hướng dẫn</span></div>
       <div class="panel-body" style="font-size:14px;line-height:2.2;color:var(--muted)">
-        <p>① Vào <b style="color:var(--text)">Quản lý Acc</b> → thêm acc (mỗi dòng 1 acc)</p>
+        <p>① Vào <b style="color:var(--text)">Quản lý Key</b> → thêm key (mỗi dòng 1 key)</p>
         <p>② Vào <b style="color:var(--text)">Cài đặt</b> → điền link Admin, link Nhóm</p>
-        <p>③ User bấm <b style="color:var(--accent)">Lấy Acc</b> → nhận link → vượt quảng cáo → lấy acc</p>
-        <p>④ Acc tự động bị xóa sau khi user nhận thành công</p>
+        <p>③ User bấm <b style="color:var(--accent)">Lấy Key</b> → nhận link → vượt quảng cáo → lấy key</p>
+        <p>④ Key tự động bị xóa sau khi user nhận thành công</p>
         <p>⑤ Mật khẩu mặc định: <code>admin123</code> — đổi ngay trong Cài đặt!</p>
       </div>
     </div>
@@ -119,26 +119,26 @@
   <!-- Keys -->
   <div class="section" id="section-keys">
     <div class="panel">
-      <div class="panel-header"><span class="panel-title">Thêm Acc</span></div>
+      <div class="panel-header"><span class="panel-title">Thêm Key</span></div>
       <div class="panel-body">
         <div class="form-group">
-          <label>Nhập acc (mỗi dòng 1 acc)</label>
-          <textarea id="newKeys" placeholder="ACC-ABCD-1234&#10;ACC-EFGH-5678"></textarea>
+          <label>Nhập key (mỗi dòng 1 key)</label>
+          <textarea id="newKeys" placeholder="KEY-ABCD-1234&#10;KEY-EFGH-5678"></textarea>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn btn-accent" onclick="addKeys()">+ Thêm Acc</button>
+          <button class="btn btn-accent" onclick="addKeys()">+ Thêm Key</button>
           <button class="btn btn-red" onclick="clearAllKeys()">🗑 Xóa tất cả</button>
         </div>
       </div>
     </div>
     <div class="panel">
       <div class="panel-header">
-        <span class="panel-title">Danh sách Acc</span>
-        <span id="keyCountBadge" style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted)">0 acc</span>
+        <span class="panel-title">Danh sách Key</span>
+        <span id="keyCountBadge" style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted)">0 keys</span>
       </div>
       <div style="max-height:400px;overflow-y:auto">
         <table class="key-table">
-          <thead><tr><th>#</th><th>Acc</th><th>Xóa</th></tr></thead>
+          <thead><tr><th>#</th><th>Key</th><th>Xóa</th></tr></thead>
           <tbody id="keyTableBody"><tr><td colspan="3" style="text-align:center;color:var(--muted);padding:24px">Đang tải...</td></tr></tbody>
         </table>
       </div>
@@ -162,7 +162,7 @@
           <div class="bio-preview">
             <div class="bio-preview-inner">
               <img id="bioPreviewImg" alt="Ảnh bio" onerror="showBioFallback()"/>
-              <span class="bio-fallback" id="bioFallback">ACC</span>
+              <span class="bio-fallback" id="bioFallback">KEY</span>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:0">
@@ -216,7 +216,7 @@
     document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
     document.getElementById('section-'+name).classList.add('active');
     el.classList.add('active');
-    const titles={dashboard:'Tổng quan',keys:'Quản lý Acc',config:'Cài đặt'};
+    const titles={dashboard:'Tổng quan',keys:'Quản lý Key',config:'Cài đặt'};
     document.getElementById('pageTitle').innerHTML=`<span>${titles[name]}</span>`;
     if(name==='keys') loadKeys();
     if(name==='config') loadConfig();
@@ -242,10 +242,10 @@
   async function loadKeys(){
     const d=await fetch(API+'?action=admin-keys-list').then(r=>r.json());
     const keys=(d.keys||[]).map(k=>typeof k==='string'?{id:null,value:k}:k);
-    document.getElementById('keyCountBadge').textContent=keys.length+' acc';
+    document.getElementById('keyCountBadge').textContent=keys.length+' keys';
     document.getElementById('statKeys').textContent=keys.length;
     const tbody=document.getElementById('keyTableBody');
-    if(!keys.length){tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:24px">Chưa có acc nào</td></tr>';return;}
+    if(!keys.length){tbody.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:24px">Chưa có key nào</td></tr>';return;}
     tbody.innerHTML=keys.map((k,i)=>{
       const value=String(k.value||'');
       return `<tr><td style="color:var(--muted)">${i+1}</td><td>${escapeHtml(value)}</td><td><button class="btn btn-red btn-sm" data-key-action="delete" data-key-id="${escapeHtml(k.id||'')}" data-key-value="${escapeHtml(value)}">Xóa</button></td></tr>`;
@@ -261,24 +261,24 @@
 
   async function addKeys(){
     const raw=document.getElementById('newKeys').value.trim();
-    if(!raw){toast('Nhập ít nhất 1 acc!',true);return;}
+    if(!raw){toast('Nhập ít nhất 1 key!',true);return;}
     const keys=raw.split('\n').map(k=>k.trim()).filter(Boolean);
     const d=await fetch(API+'?action=admin-keys-add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({keys})}).then(r=>r.json());
-    if(d.success){toast(`✓ Đã thêm ${keys.length} acc. Tổng: ${d.total}`);document.getElementById('newKeys').value='';loadKeys();}
+    if(d.success){toast(`✓ Đã thêm ${keys.length} key. Tổng: ${d.total}`);document.getElementById('newKeys').value='';loadKeys();}
     else toast('Lỗi!',true);
   }
 
   async function deleteKey(id,key){
-    if(!confirm('Xóa acc: '+key+'?'))return;
+    if(!confirm('Xóa key: '+key+'?'))return;
     const d=await fetch(API+'?action=admin-keys-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key})}).then(r=>r.json());
-    if(d.success){toast('Đã xóa acc'); loadKeys();}
-    else toast(d.message||'Không xóa được acc!',true);
+    if(d.success){toast('Đã xóa key'); loadKeys();}
+    else toast(d.message||'Không xóa được key!',true);
   }
 
   async function clearAllKeys(){
-    if(!confirm('Xóa TẤT CẢ acc?'))return;
+    if(!confirm('Xóa TẤT CẢ keys?'))return;
     await fetch(API+'?action=admin-keys-clear',{method:'POST'});
-    toast('Đã xóa tất cả acc'); loadKeys();
+    toast('Đã xóa tất cả keys'); loadKeys();
   }
 
   const cfgFields=['siteName','siteDescription','adminLink','groupLink','bioImageUrl','shortenerApiUrl'];

@@ -68,7 +68,6 @@ Neu muon van deploy ca HN va KEZ tu cung repo, can them/sua:
 CLONE_GETKEY_KEZMOD_DEPLOY.md       Tai lieu nay
 wrangler.cleanup.kez.toml           Them moi, config cleanup Worker KEZ
 package.json                        Them script KEZ neu muon chay lenh ngan gon
-.github/workflows/deploy-pages.yml  Them deploy step KEZ neu muon GitHub Actions deploy ca hai
 ```
 
 Khong can sua code app:
@@ -487,62 +486,7 @@ debug_logs
 
 Neu muon giao dien/config giong y het HN, can xem admin HN va nhap lai vao admin KEZ, hoac export/import D1 co chon loc. Cach an toan nhat la nhap lai config va upload lai anh.
 
-## 15. Cap nhat GitHub Actions de deploy ca hai site
-
-File hien tai:
-
-```text
-.github/workflows/deploy-pages.yml
-```
-
-Dang deploy HN:
-
-```yaml
-      - name: Deploy Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ./public --project-name=getkeyff-hn --branch=main
-
-      - name: Deploy cleanup Worker
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config wrangler.cleanup.toml
-```
-
-Them tiep 2 step KEZ:
-
-```yaml
-      - name: Deploy Pages KEZ
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ./public --project-name=getkeyff-kez --branch=main
-
-      - name: Deploy cleanup Worker KEZ
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config wrangler.cleanup.kez.toml
-```
-
-Ket qua moi lan push `main`:
-
-```text
-Deploy HN Pages              -> getkeyff-hn
-Deploy HN cleanup Worker     -> getkeyff-hn-token-cleanup
-Deploy KEZ Pages             -> getkeyff-kez
-Deploy KEZ cleanup Worker    -> getkeyff-kez-token-cleanup
-```
-
-GitHub secrets `CLOUDFLARE_ACCOUNT_ID` va `CLOUDFLARE_API_TOKEN` co the dung chung neu hai project nam cung Cloudflare account. Token can co quyen Pages/Workers/D1 tuong ung.
-
-## 16. Checklist deploy tu dau den cuoi
+## 15. Checklist deploy tu dau den cuoi
 
 Chuan bi resource:
 
@@ -562,13 +506,13 @@ Repo:
 - [ ] Tao `wrangler.cleanup.kez.toml`.
 - [ ] Dien dung `database_id` KEZ vao `wrangler.cleanup.kez.toml`.
 - [ ] Them script KEZ vao `package.json` neu muon.
-- [ ] Them step KEZ vao GitHub Actions neu muon auto deploy.
 
-Deploy:
+Deploy truc tiep tu may local:
 
 - [ ] Chay `npm run check`.
-- [ ] Deploy Pages `getkeyff-kez`.
-- [ ] Deploy Worker `getkeyff-kez-token-cleanup`.
+- [ ] Chay `npx wrangler login` neu may chua dang nhap Cloudflare.
+- [ ] Deploy Pages `getkeyff-kez` bang `npm run deploy:kez` hoac lenh Wrangler tuong ung.
+- [ ] Deploy Worker `getkeyff-kez-token-cleanup` bang `npm run deploy:cleanup:kez` hoac lenh Wrangler tuong ung.
 - [ ] Kiem tra Worker KEZ bind `DB -> getkey_kezmod_prod`.
 - [ ] Kiem tra Worker KEZ co cron `0 * * * *`.
 - [ ] Add custom domain `getkey.kezmod.top` vao Pages `getkeyff-kez`.
@@ -743,4 +687,3 @@ Kiem tra cleanup Worker KEZ bind DB dung
 - Wrangler Pages secrets: https://developers.cloudflare.com/workers/wrangler/commands/pages/#pages-secret-put
 - Cloudflare D1 Wrangler commands: https://developers.cloudflare.com/d1/wrangler-commands/
 - Cloudflare environment variables and secrets: https://developers.cloudflare.com/workers/configuration/environment-variables/
-- Wrangler GitHub Action: https://github.com/cloudflare/wrangler-action

@@ -5,7 +5,7 @@ Tai lieu nay dac ta huong chuyen du an `getkeyff` hien dang chay tren VPS Node.j
 - Frontend: Cloudflare Pages.
 - Backend: Cloudflare Pages Functions.
 - Database: Cloudflare D1.
-- Deploy: GitHub Actions + Wrangler.
+- Deploy: truc tiep tu may local bang Wrangler.
 - Domain chinh sau migration: `https://getkey.hnmod.top`.
 - Web thu hai se duoc clone rieng sau nay bang cung codebase, khong dua multi-site vao ban dau.
 
@@ -109,7 +109,7 @@ Sau migration:
 
 - Khong can VPS, Nginx, PM2, firewall, file data tren server.
 - Code nam tren GitHub.
-- Push len branch chinh thi GitHub Actions deploy len Cloudflare Pages.
+- Deploy truc tiep tu may local bang Wrangler khi can cap nhat production.
 - Frontend chay nhu static asset tren Cloudflare Pages.
 - Backend chay bang Cloudflare Pages Functions.
 - Data keys, tokens, config, session va anh bio nam trong D1.
@@ -260,16 +260,9 @@ Ly do:
 - Serve qua Function `/images/{filename}` de giu URL cu.
 - Backend khong can object storage rieng.
 
-### 4.5. GitHub Actions + Wrangler
+### 4.5. Wrangler deploy truc tiep
 
-Dung de deploy tu GitHub len Cloudflare Pages.
-
-Ly do:
-
-- User yeu cau deploy bang Actions.
-- CI/CD ro rang, push len `main` la deploy.
-- Cloudflare khuyen nghi dung Wrangler cho direct upload.
-- Secret deploy nam trong GitHub Actions secrets, khong commit vao repo.
+Dung Wrangler tren may local de deploy thang len Cloudflare Pages va Worker. Push Git khong tu dong deploy; secret runtime van duoc luu trong Cloudflare.
 
 ### 4.6. Cloudflare Worker Cron Trigger
 
@@ -317,9 +310,6 @@ getkeyff/
     index.html
     getkey.html
     admin/
-  .github/
-    workflows/
-      deploy-pages.yml
   wrangler.toml
   wrangler.cleanup.toml
   package.json
@@ -1071,88 +1061,17 @@ Hoac dung config trong `wrangler.toml`:
 npx wrangler pages dev ./public
 ```
 
-## 11. GitHub Actions Deploy
+## 11. Deploy truc tiep bang Wrangler
 
-### 11.1. GitHub secrets can co
+Tren may local da dang nhap Cloudflare:
 
-Trong GitHub repo:
-
-```text
-CLOUDFLARE_ACCOUNT_ID
-CLOUDFLARE_API_TOKEN
+```bash
+npm run deploy
 ```
 
-API token Cloudflare can co quyen deploy Pages va doc/sua resource lien quan.
+Lenh nay kiem tra code, deploy Pages project `getkeyff-hn`, roi deploy Worker `getkeyff-hn-token-cleanup`. Huong dan van hanh ngan gon va hien hanh nam trong `PHASE4_DEPLOY_CHECKLIST.md`.
 
-Khong commit:
-
-- `SHORTENER_API_KEY`
-- `SESSION_SECRET`
-- `ADMIN_PASSWORD_PEPPER`
-- `data/config.json`
-- `data/keys.txt`
-- `data/tokens.json`
-- `data/debug.log`
-
-### 11.2. Workflow mau
-
-File:
-
-```text
-.github/workflows/deploy-pages.yml
-```
-
-Noi dung:
-
-```yaml
-name: Deploy Cloudflare Pages
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Validate
-        run: npm test --if-present
-
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ./public --project-name=getkeyff-hn --branch=main
-
-      - name: Deploy token cleanup Worker
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config wrangler.cleanup.toml
-```
-
-Neu du an khong co build step thi `public/` la output truc tiep. Workflow deploy 2 thanh phan:
-
-- Pages project `getkeyff-hn` de serve UI va API request-time.
-- Worker `getkeyff-hn-token-cleanup` de don token het han moi 1 tieng.
+Khong commit secret runtime (`SHORTENER_API_KEY`, `SESSION_SECRET`, `ADMIN_PASSWORD_PEPPER`) vao Git. Cac secret nay nam trong Cloudflare.
 
 ## 12. Bao Mat Va Secret
 
@@ -1268,7 +1187,7 @@ Giu API contract cu.
 - Project duoc tao kieu manual upload/direct upload, khong Connect to Git trong Cloudflare Pages.
 - Bind D1.
 - Dat env vars/secrets.
-- Deploy Pages va cleanup Worker bang GitHub Actions hoac Wrangler.
+- Deploy Pages va cleanup Worker bang Wrangler tren may local.
 - Test preview URL cua Cloudflare.
 - Kiem tra Worker co cron trigger `0 * * * *`.
 
@@ -1326,7 +1245,7 @@ Security/deploy:
 
 - Repo GitHub khong co `data/config.json`, `keys.txt`, `tokens.json`, `debug.log`.
 - API key rut gon khong xuat hien trong log.
-- GitHub Actions deploy thanh cong.
+- `npm run deploy` thanh cong tu may da dang nhap Cloudflare.
 - Cloudflare Pages binding D1 dung production.
 - Cleanup Worker binding dung D1 production va co cron trigger moi 1 tieng.
 - Custom domain `getkey.hnmod.top` hoat dong HTTPS.
@@ -1384,7 +1303,7 @@ Xu ly:
 - Pages Functions routing: https://developers.cloudflare.com/pages/functions/routing/
 - Pages Functions bindings: https://developers.cloudflare.com/pages/functions/bindings/
 - Pages Wrangler configuration: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
-- Direct upload voi CI/GitHub Actions: https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/
+- Wrangler Pages deploy: https://developers.cloudflare.com/workers/wrangler/commands/pages/#pages-deploy
 - D1 getting started va bindings: https://developers.cloudflare.com/d1/get-started/
 - D1 Worker Binding API: https://developers.cloudflare.com/d1/worker-api/
 - D1 `batch()` transaction behavior: https://developers.cloudflare.com/d1/worker-api/d1-database/
@@ -1409,6 +1328,6 @@ Lua chon de bat dau migration:
 12. Token da co key thi bam lai tra key cu, khong rut them key.
 13. Giao dien giu lai cac phan can thiet, chi sua toi thieu cho flow token va upload anh.
 14. Phase 1 copy code cu vao `legacy-vps/` de tham khao, khong xoa ngay.
-15. Deploy bang GitHub Actions voi `cloudflare/wrangler-action@v3`.
+15. Deploy truc tiep bang Wrangler tu may local.
 16. Khong commit data/secret len GitHub.
 17. Web thu hai se clone sau bang Pages project + D1/secrets rieng.
