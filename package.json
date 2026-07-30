@@ -9,8 +9,10 @@
     "deploy": "npm run check && npm run deploy:pages && npm run deploy:cleanup",
     "deploy:pages": "wrangler pages deploy ./public --project-name=getkeyff-hn --branch=main",
     "deploy:cleanup": "wrangler deploy --config wrangler.cleanup.toml",
-    "db:migrate": "wrangler d1 execute getkey_hnmod_prod --file=./migrations/0001_init.sql --remote",
-    "check": "node --check functions/[[path]].js && node --check workers/cleanup-tokens.js && for f in src/api/*.js; do node --check \"$f\"; done"
+    "db:migrate": "wrangler d1 migrations apply getkey_hnmod_prod --remote",
+    "check": "node --check functions/[[path]].js && node --check workers/cleanup-tokens.js && for f in src/api/*.js; do node --check \"$f\"; done && npm run check:limits && npm run check:reputation",
+    "check:limits": "node --input-type=module -e \"import { MAX_ACTIVE_TOKENS_PER_IP, MAX_KEYS_PER_IP } from './src/api/constants.js'; if (MAX_ACTIVE_TOKENS_PER_IP !== 5 || MAX_KEYS_PER_IP !== 3) process.exit(1);\"",
+    "check:reputation": "node --input-type=module -e \"import { isBlockedProxyCheckDetection as blocked, isBlockedProxyCheckResult as blockedResult } from './src/api/ip-reputation.js'; if (!blocked({ vpn: true }) || !blocked({ proxy: true }) || !blocked({ tor: true }) || blocked({ hosting: true }) || blocked({ anonymous: true }) || !blockedResult({ network: { asn: 'AS13335' }, detections: { hosting: true } }) || blockedResult({ network: { asn: 'AS13335' }, detections: { hosting: false } })) process.exit(1);\""
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

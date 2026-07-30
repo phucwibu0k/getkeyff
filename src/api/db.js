@@ -31,10 +31,6 @@ export async function saveConfigValues(env, values) {
   }
 }
 
-export async function setConfigValue(env, key, value) {
-  await saveConfigValues(env, { [key]: value });
-}
-
 export async function countAvailableKeys(env) {
   const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM keys WHERE status = 'available'").first();
   return Number(row?.count || 0);

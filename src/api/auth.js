@@ -1,6 +1,6 @@
 import { SESSION_TTL_SECONDS } from "./constants.js";
 import { getConfig } from "./db.js";
-import { appendSetCookie, isHttps, nowSeconds, parseCookies, randomHex } from "./http.js";
+import { isHttps, nowSeconds, parseCookies, randomHex } from "./http.js";
 
 const encoder = new TextEncoder();
 
@@ -44,10 +44,6 @@ export async function getAdminSession(request, env) {
   return session || null;
 }
 
-export async function isAdmin(request, env) {
-  return Boolean(await getAdminSession(request, env));
-}
-
 export async function createAdminSession(request, env) {
   const config = await getConfig(env);
   const now = nowSeconds();
@@ -84,11 +80,5 @@ export async function clearAdminSession(request, env) {
 
 export async function requireAdmin(request, env) {
   return await getAdminSession(request, env);
-}
-
-export async function adminHeadersWithCookie(cookie) {
-  const headers = new Headers();
-  appendSetCookie(headers, cookie);
-  return headers;
 }
 

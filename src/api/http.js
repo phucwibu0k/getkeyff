@@ -68,11 +68,30 @@ export function parseCookies(request) {
 }
 
 export function getClientIp(request) {
-  const cfIp = request.headers.get("cf-connecting-ip");
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const realIp = request.headers.get("x-real-ip");
-  const raw = cfIp || forwardedFor || realIp || "unknown";
-  return String(raw).split(",")[0].trim().replace(/^::ffff:/, "") || "unknown";
+  return request.headers.get("cf-connecting-ip")?.trim().replace(/^::ffff:/, "") || "";
+}
+
+export async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function getDeviceHash(request) {
+  const deviceId = parseCookies(request)["__Host-getkey-device"] || "";
+  return /^[0-9a-f]{64}$/i.test(deviceId) ? sha256Hex(deviceId) : "";
+}
+
+export async function getOrCreateDevice(request) {
+  const deviceId = parseCookies(request)["__Host-getkey-device"];
+  if (/^[0-9a-f]{64}$/i.test(deviceId || "")) {
+    return { hash: await sha256Hex(deviceId), cookie: "" };
+  }
+
+  const value = randomHex(32);
+  return {
+    hash: await sha256Hex(value),
+    cookie: `__Host-getkey-device=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`
+  };
 }
 
 export function randomHex(bytes = 16) {
@@ -84,9 +103,3 @@ export function randomHex(bytes = 16) {
 export function isHttps(request) {
   return new URL(request.url).protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
 }
-
-export function appendSetCookie(headers, cookie) {
-  headers.append("Set-Cookie", cookie);
-  return headers;
-}
-

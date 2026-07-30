@@ -47,7 +47,7 @@ Neu dung may chu/terminal khong mo duoc trinh duyet, tao Cloudflare API Token co
 
 - Pages project: `getkeyff-hn`.
 - D1 binding `DB`: `getkey_hnmod_prod`.
-- Worker cron: `getkeyff-hn-token-cleanup`, lich `0 * * * *`.
+- Worker cron: quet token het han moi gio (`0 * * * *`) va xoa toan bo token luc 00:00 gio Viet Nam (`0 17 * * *`) de reset quota IP.
 - Domain: `getkey.hnmod.top`.
 - Secrets `SHORTENER_API_KEY` va `SESSION_SECRET` van nam trong Cloudflare; deploy truc tiep khong xoa hay thay doi chung.
 

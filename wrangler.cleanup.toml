@@ -9,5 +9,4 @@ database_name = "getkey_hnmod_prod"
 database_id = "ed97e988-3beb-4ef0-a5f4-960f4d2b5c40"
 
 [triggers]
-crons = ["0 * * * *"]
-
+crons = ["0 * * * *", "0 17 * * *"]

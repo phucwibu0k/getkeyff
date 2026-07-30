@@ -1,5 +1,5 @@
 import { MAX_IMAGE_BYTES } from "./constants.js";
-import { setConfigValue } from "./db.js";
+import { saveConfigValues } from "./db.js";
 import { nowSeconds, randomHex, text } from "./http.js";
 
 function isJpeg(bytes) {
@@ -43,7 +43,7 @@ export async function uploadBioImage(request, env) {
   ).bind(filename, bytes.byteLength, buffer, now).run();
 
   const imageUrl = `/images/${filename}`;
-  await setConfigValue(env, "bioImageUrl", imageUrl);
+  await saveConfigValues(env, { bioImageUrl: imageUrl });
 
   return { success: true, url: imageUrl };
 }

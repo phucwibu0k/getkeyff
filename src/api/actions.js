@@ -1,8 +1,9 @@
-import { MAX_GETS_PER_IP, TOKEN_TTL_SECONDS } from "./constants.js";
+import { MAX_ACTIVE_TOKENS_PER_IP, MAX_KEYS_PER_IP, TOKEN_TTL_SECONDS } from "./constants.js";
 import { clearAdminSession, createAdminSession, getAdminSession, requireAdmin } from "./auth.js";
 import { countAvailableKeys, getConfig, saveConfigValues } from "./db.js";
-import { json, getClientIp, nowSeconds, randomHex, readJsonBody } from "./http.js";
+import { json, getClientIp, getDeviceHash, getOrCreateDevice, nowSeconds, randomHex, readJsonBody } from "./http.js";
 import { handleImage, uploadBioImage } from "./images.js";
+import { isBlockedIp } from "./ip-reputation.js";
 import { readDebugLog, shortenUrl } from "./shortener.js";
 
 function publicConfig(config, keysRemaining) {
@@ -33,15 +34,13 @@ function buildPublicKeyUrl(request, env, config, token) {
   return `${url.origin}/k/${token}`;
 }
 
-async function countIpGetUsage(env, ip, now) {
+async function countIpActiveTokens(env, ip, now) {
   const row = await env.DB.prepare(
     `SELECT COUNT(*) AS count
      FROM tokens
      WHERE ip = ?1
-       AND (
-         status = 'claimed'
-         OR (status = 'pending' AND expires_at > ?2)
-       )`
+       AND status = 'pending'
+       AND expires_at > ?2`
   ).bind(ip, now).first();
   return Number(row?.count || 0);
 }
@@ -53,7 +52,14 @@ async function countIpClaimedKeys(env, ip) {
   return Number(row?.count || 0);
 }
 
-async function handleSiteInfo(request, env) {
+async function countDeviceClaimedKeys(env, deviceHash) {
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS count FROM tokens WHERE device_hash = ?1 AND status = 'claimed'"
+  ).bind(deviceHash).first();
+  return Number(row?.count || 0);
+}
+
+async function handleSiteInfo(env) {
   const config = await getConfig(env);
   const keysRemaining = await countAvailableKeys(env);
   return json(publicConfig(config, keysRemaining));
@@ -75,18 +81,28 @@ async function handleCreateLink(request, env) {
   const expiresAt = now + TOKEN_TTL_SECONDS;
   const ip = getClientIp(request);
 
-  if ((await countIpGetUsage(env, ip, now)) >= MAX_GETS_PER_IP) {
-    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get key.` }, 429);
+  if (!ip) {
+    return json({ success: false, message: "Không xác minh được IP." }, 403);
   }
 
+  if (await isBlockedIp(env, ip, now)) {
+    return json({ success: false, message: "Không hỗ trợ VPN hoặc Proxy. Vui lòng tắt VPN và thử lại." }, 403);
+  }
+
+  if ((await countIpActiveTokens(env, ip, now)) >= MAX_ACTIVE_TOKENS_PER_IP) {
+    return json({ success: false, message: "Hết lượt tạo link." }, 429);
+  }
+
+  const device = await getOrCreateDevice(request);
+
   await env.DB.prepare(
-    `INSERT INTO tokens(token, key_id, key_value, ip, expires_at, claimed_at, status, created_at, updated_at)
-     VALUES (?1, NULL, NULL, ?2, ?3, NULL, 'pending', ?4, ?4)`
-  ).bind(token, ip, expiresAt, now).run();
+    `INSERT INTO tokens(token, key_id, key_value, ip, device_hash, expires_at, claimed_at, status, created_at, updated_at)
+     VALUES (?1, NULL, NULL, ?2, ?3, ?4, NULL, 'pending', ?5, ?5)`
+  ).bind(token, ip, device.hash, expiresAt, now).run();
 
   const destUrl = buildPublicKeyUrl(request, env, config, token);
   const shortUrl = (await shortenUrl(env, destUrl)) || destUrl;
-  return json({ success: true, url: shortUrl });
+  return json({ success: true, url: shortUrl }, 200, device.cookie ? { "Set-Cookie": device.cookie } : {});
 }
 
 async function markExpiredToken(env, token, now) {
@@ -119,25 +135,41 @@ async function claimKey(env, token, now) {
          WHERE used.ip = tokens.ip
            AND used.status = 'claimed'
        ) < ?3
+       AND (
+         SELECT COUNT(*)
+         FROM tokens used
+         WHERE used.device_hash = tokens.device_hash
+           AND used.status = 'claimed'
+       ) < ?3
      RETURNING key_id, key_value`
-  ).bind(token, now, MAX_GETS_PER_IP).first();
+  ).bind(token, now, MAX_KEYS_PER_IP).first();
 
   return row || null;
 }
 
 async function handleRevealKey(request, env, url) {
   const token = url.searchParams.get("token") || "";
+  const ip = getClientIp(request);
+  const deviceHash = await getDeviceHash(request);
   if (!token) {
     return json({ success: false, message: "Token không hợp lệ." });
   }
 
   const now = nowSeconds();
   let record = await env.DB.prepare(
-    "SELECT token, key_id, key_value, ip, expires_at, status FROM tokens WHERE token = ?1 LIMIT 1"
+    "SELECT token, key_id, key_value, ip, device_hash, expires_at, status FROM tokens WHERE token = ?1 LIMIT 1"
   ).bind(token).first();
 
   if (!record) {
     return json({ success: false, message: "Token không hợp lệ hoặc đã hết hạn." });
+  }
+
+  if (!ip || ip !== record.ip) {
+    return json({ success: false, message: "Token không thuộc IP hiện tại." }, 403);
+  }
+
+  if (!deviceHash || deviceHash !== record.device_hash) {
+    return json({ success: false, message: "Token không thuộc thiết bị hiện tại." }, 403);
   }
 
   if (Number(record.expires_at) <= now) {
@@ -149,8 +181,12 @@ async function handleRevealKey(request, env, url) {
     return json({ success: true, key: record.key_value });
   }
 
-  if ((await countIpClaimedKeys(env, record.ip)) >= MAX_GETS_PER_IP) {
-    return json({ success: false, message: `IP này đã hết ${MAX_GETS_PER_IP} lượt get key.` }, 429);
+  if ((await countIpClaimedKeys(env, record.ip)) >= MAX_KEYS_PER_IP) {
+    return json({ success: false, message: "Hết lượt lấy key." }, 429);
+  }
+
+  if ((await countDeviceClaimedKeys(env, deviceHash)) >= MAX_KEYS_PER_IP) {
+    return json({ success: false, message: "Hết lượt lấy key." }, 429);
   }
 
   try {
@@ -166,12 +202,15 @@ async function handleRevealKey(request, env, url) {
   }
 
   record = await env.DB.prepare(
-    "SELECT token, key_value, expires_at, status FROM tokens WHERE token = ?1 LIMIT 1"
+    "SELECT token, key_value, ip, device_hash, expires_at, status FROM tokens WHERE token = ?1 LIMIT 1"
   ).bind(token).first();
 
   if (!record) return json({ success: false, message: "Token không hợp lệ hoặc đã hết hạn." });
   if (Number(record.expires_at) <= now) return json({ success: false, message: "Token đã hết hạn. Vui lòng lấy link mới." });
   if (record.key_value) return json({ success: true, key: record.key_value });
+  if ((await countIpClaimedKeys(env, record.ip)) >= MAX_KEYS_PER_IP || (await countDeviceClaimedKeys(env, record.device_hash)) >= MAX_KEYS_PER_IP) {
+    return json({ success: false, message: "Hết lượt lấy key." }, 429);
+  }
 
   return json({ success: false, message: "Hết key! Vui lòng liên hệ admin." });
 }
@@ -306,7 +345,7 @@ export async function handleApi(context) {
   try {
     switch (action) {
       case "site-info":
-        return await handleSiteInfo(request, env);
+        return await handleSiteInfo(env);
       case "create-link":
         return await handleCreateLink(request, env);
       case "reveal-key":
