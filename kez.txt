@@ -1,2 +1,0 @@
-database_name = "getkey_kezmod_prod"
-database_id = "f4fcac0f-d5d8-4019-bd09-b9738747a99d"
